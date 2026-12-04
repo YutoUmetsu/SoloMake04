@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7099600619986604015}
   - component: {fileID: 5461772193117436242}
   - component: {fileID: 7081164148000488534}
+  - component: {fileID: 2132450403063978078}
   m_Layer: 0
   m_Name: UnNeedle
   m_TagString: Obstacle
@@ -138,3 +139,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &2132450403063978078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6039949095264594919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09a357f21710bbe4396224f922ff0b2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstacleMover
+  speed: 8
+  destroyXPosition: -15
