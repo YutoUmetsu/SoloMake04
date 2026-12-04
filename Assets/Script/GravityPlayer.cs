@@ -61,7 +61,21 @@ public class GravityPlayer : MonoBehaviour
         Collider2D hit = Physics2D.OverlapBox(groundCheck.position, checkSize, 0f, groundLayer);
         return hit != null;
     }
-
+    // ƒgƒŠƒK[Œn‚ÌÚG”»’èiáŠQ•¨‚Ì Is Trigger ‚ª ON ‚Ìê‡j
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Obstacle"))
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.GameOver();
+            }
+            else
+            {
+                Time.timeScale = 0f;
+            }
+        }
+    }
     private void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
