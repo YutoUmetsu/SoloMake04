@@ -11,11 +11,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float scorePerSecond = 10f; // 1秒あたりの加算スコア
     [SerializeField] private TextMeshProUGUI scoreText;
 
+    [Header("Invincibility Settings")]
+    [SerializeField] private float invincibleScoreCostPerSecond = 25f; // 無敵中に毎秒減るスコア
+
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
 
+    public bool IsInvincible { get; private set; }
+
     private float score;
     private bool isGameOver;
+    private bool wantsInvincible;
 
     void Awake()
     {
@@ -28,6 +34,8 @@ public class GameManager : MonoBehaviour
 
         // シーン開始時に時間を通常速度へ戻す（リトライ対策）
         Time.timeScale = 1f;
+        IsInvincible = false;
+        wantsInvincible = false;
 
         if (gameOverPanel != null)
         {
@@ -39,8 +47,20 @@ public class GameManager : MonoBehaviour
     {
         if (!isGameOver)
         {
-            // 経過時間に応じてスコア加算（障害物速度と連動させたい場合は speed * Time.deltaTime などに変更）
-            score += scorePerSecond * Time.deltaTime;
+            bool canPayCost = score > 0.01f;
+            IsInvincible = wantsInvincible && canPayCost;
+
+            if (IsInvincible)
+            {
+                // 無敵中は加算を止め、スコアを削る（0未満にはしない）
+                score = Mathf.Max(0f, score - invincibleScoreCostPerSecond * Time.deltaTime);
+            }
+            else
+            {
+                // 経過時間に応じてスコア加算（障害物速度と連動させたい場合は speed * Time.deltaTime などに変更）
+                score += scorePerSecond * Time.deltaTime;
+            }
+
             UpdateScoreUI();
         }
         else
@@ -51,6 +71,11 @@ public class GameManager : MonoBehaviour
                 RetryGame();
             }
         }
+    }
+
+    public void SetInvincibleInput(bool pressed)
+    {
+        wantsInvincible = pressed;
     }
 
     // 外部から一定スコアを加算したい場合用（ボーナスなど）
@@ -65,7 +90,10 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
+        IsInvincible = false;
+        wantsInvincible = false;
 
+        BgmController.Instance?.SetDucking(true);
         Time.timeScale = 0f;
 
         if (gameOverPanel != null)
