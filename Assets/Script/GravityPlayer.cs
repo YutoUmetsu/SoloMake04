@@ -17,10 +17,17 @@ public class GravityPlayer : MonoBehaviour
     [SerializeField] private Transform visualTransform;
     [SerializeField] private float scaleLerpSpeed = 20f;
 
+    [Header("Invincible Visual")]
+    [SerializeField] private SpriteRenderer visualRenderer;
+    [SerializeField] private float blinkInterval = 0.08f;
+
     private Rigidbody2D rb;
     private bool isGravityDown = true;
     private float targetScaleY = 1f;
     private float originalScaleX;
+
+    private float blinkTimer;
+    private Color originalColor;
 
     void Awake()
     {
@@ -30,6 +37,15 @@ public class GravityPlayer : MonoBehaviour
         if (visualTransform == null) visualTransform = transform;
         originalScaleX = visualTransform.localScale.x;
         targetScaleY = visualTransform.localScale.y;
+
+        if (visualRenderer == null)
+        {
+            visualRenderer = visualTransform.GetComponentInChildren<SpriteRenderer>();
+        }
+        if (visualRenderer != null)
+        {
+            originalColor = visualRenderer.color;
+        }
     }
 
     void Update()
@@ -43,9 +59,19 @@ public class GravityPlayer : MonoBehaviour
             ToggleGravity();
         }
 
+        // XÉLÅ[í∑âüÇµÇ≈ñ≥ìGì¸óÕÇí ím
+        bool holdInvincible = Keyboard.current != null && Keyboard.current.xKey.isPressed;
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetInvincibleInput(holdInvincible);
+        }
+
         Vector3 currentScale = visualTransform.localScale;
         currentScale.y = Mathf.Lerp(currentScale.y, targetScaleY, Time.deltaTime * scaleLerpSpeed);
         visualTransform.localScale = currentScale;
+
+        bool isInvincible = GameManager.Instance != null && GameManager.Instance.IsInvincible;
+        UpdateInvincibleVisual(isInvincible);
     }
 
     void ToggleGravity()
@@ -61,11 +87,38 @@ public class GravityPlayer : MonoBehaviour
         Collider2D hit = Physics2D.OverlapBox(groundCheck.position, checkSize, 0f, groundLayer);
         return hit != null;
     }
+
+    private void UpdateInvincibleVisual(bool isInvincible)
+    {
+        if (visualRenderer == null) return;
+
+        if (!isInvincible)
+        {
+            visualRenderer.color = originalColor;
+            blinkTimer = 0f;
+            return;
+        }
+
+        blinkTimer += Time.deltaTime;
+        if (blinkTimer >= blinkInterval)
+        {
+            blinkTimer = 0f;
+            Color color = visualRenderer.color;
+            color.a = (color.a > 0.6f) ? 0.35f : 1f;
+            visualRenderer.color = color;
+        }
+    }
+
     // ÉgÉäÉKÅ[ånÇÃê⁄êGîªíËÅiè·äQï®ÇÃ Is Trigger Ç™ ON ÇÃèÍçáÅj
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Obstacle"))
         {
+            if (GameManager.Instance != null && GameManager.Instance.IsInvincible)
+            {
+                return;
+            }
+
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.GameOver();
@@ -76,6 +129,7 @@ public class GravityPlayer : MonoBehaviour
             }
         }
     }
+
     private void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
